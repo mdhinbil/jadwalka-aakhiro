@@ -12,9 +12,20 @@ void main() {
     await store.init();
   });
 
-  testWidgets('it opens on today, in Somali, with the seven', (tester) async {
+  /// A test surface starts at 800x600, which is shorter than a phone. The
+  /// list is lazy, so the last of the seven is never built and a finder looking
+  /// for it reports that the app does not show it - which is not true, and cost
+  /// a red build to learn. Give the test a phone-shaped window instead.
+  Future<void> openApp(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(const JadwalkaApp());
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('it opens on today, in Somali, with the seven', (tester) async {
+    await openApp(tester);
 
     expect(find.text('Jadwalka Aakhiro'), findsOneWidget);
     expect(find.text('Quraanka'), findsOneWidget);
@@ -25,8 +36,7 @@ void main() {
   });
 
   testWidgets('ticking the night prayer is recorded', (tester) async {
-    await tester.pumpWidget(const JadwalkaApp());
-    await tester.pumpAndSettle();
+    await openApp(tester);
 
     final today = DateTime.now();
     expect(store.progress('qiyaam', today), 0);
@@ -38,8 +48,7 @@ void main() {
   });
 
   testWidgets('a count goes up by its own step', (tester) async {
-    await tester.pumpWidget(const JadwalkaApp());
-    await tester.pumpAndSettle();
+    await openApp(tester);
 
     // Istighfaar is kept a hundred a day, so it counts in tens.
     final plusTen = find.text('+10');
@@ -55,8 +64,7 @@ void main() {
   });
 
   testWidgets('English is one tap away and changes the screen', (tester) async {
-    await tester.pumpWidget(const JadwalkaApp());
-    await tester.pumpAndSettle();
+    await openApp(tester);
 
     await tester.tap(find.text('Dheeraad'));
     await tester.pumpAndSettle();
