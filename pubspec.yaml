@@ -1,0 +1,32 @@
+name: jadwalka_aakhiro
+description: Jadwalka Aakhiro — jadwal maalmeed oo cibaado, offline, Soomaali/English.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  # On-device storage, and nothing else. The whole app must work with the
+  # phone in flight mode: a person keeping this schedule is often somewhere
+  # with no signal, and a deed missed because the app would not open is the
+  # one failure this app cannot have.
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon.png"
+  adaptive_icon_background: "#064E3B"
+  adaptive_icon_foreground: "assets/icon_fg.png"

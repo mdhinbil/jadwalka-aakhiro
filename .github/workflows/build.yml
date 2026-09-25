@@ -1,0 +1,192 @@
+name: Build Jadwalka Aakhiro
+
+# The repo holds only lib/, test/, tools/, pubspec.yaml and the assets. The
+# android/ and web/ folders are generated here by `flutter create`, so nothing
+# platform-specific has to be kept in git - the same arrangement as Shaqo Kaab
+# and the other MareegTech Flutter apps.
+#
+# Two artefacts come out of a push: the phone APK, and a web build for anyone
+# who would rather keep the schedule in a browser. Same code, same data.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # Analyze and test once before either build starts. No point building from
+  # code that does not pass its own tests.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Test
+        run: flutter test
+      - name: Somali phrases still line up
+        run: python3 tools/check_phrases.py
+
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Keep our sources aside, let Flutter lay down a fresh project skeleton,
+      # then put ours back. This is what keeps android/ out of the repo.
+      - name: Generate the platform folders
+        run: |
+          mkdir -p /tmp/keep
+          cp -r lib test tools pubspec.yaml analysis_options.yaml /tmp/keep/
+          cp -r assets /tmp/keep/ 2>/dev/null || true
+          flutter create --org com.mareegtech --project-name jadwalka_aakhiro --platforms android .
+          cp -r /tmp/keep/. .
+          # `flutter create` drops in its own test/widget_test.dart, which
+          # refers to a MyApp we do not have. Left behind it fails analysis.
+          rm -f test/widget_test.dart
+
+      - run: flutter pub get
+      - name: Launcher icon
+        run: dart run flutter_launcher_icons || echo "icon step skipped"
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Name the file
+        run: |
+          mkdir -p out
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             "out/JadwalkaAakhiro-${GITHUB_RUN_NUMBER}.apk"
+
+      # This app keeps a record of somebody's worship and has no server to send
+      # it to. It should therefore ask for no permissions at all, and certainly
+      # not the internet. Check the built APK, not the source it came from.
+      - name: The APK asks for nothing it does not need
+        run: |
+          python3 - "out/JadwalkaAakhiro-${GITHUB_RUN_NUMBER}.apk" <<'PY'
+          import sys, zipfile
+          mani = zipfile.ZipFile(sys.argv[1]).read("AndroidManifest.xml")
+          for perm in ("android.permission.INTERNET",
+                       "android.permission.ACCESS_FINE_LOCATION",
+                       "android.permission.READ_CONTACTS"):
+              if perm.encode("utf-16-le") in mani or perm.encode() in mani:
+                  sys.exit(f"STOP: the APK asks for {perm}. Nothing in this app "
+                           "needs it, and what a person records here is their "
+                           "own business.")
+          print("no network or personal-data permissions in the APK")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jadwalka-aakhiro-apk
+          path: out/*.apk
+
+  web:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate the platform folders
+        run: |
+          mkdir -p /tmp/keep
+          cp -r lib test tools pubspec.yaml analysis_options.yaml /tmp/keep/
+          cp -r assets /tmp/keep/ 2>/dev/null || true
+          flutter create --org com.mareegtech --project-name jadwalka_aakhiro --platforms web .
+          cp -r /tmp/keep/. .
+          rm -f test/widget_test.dart
+          # The tab icon, and the ones a browser uses when it offers to install
+          # the app and then puts a shortcut on the home screen.
+          cp assets/favicon.png web/favicon.png
+          cp assets/web_192.png web/icons/Icon-192.png
+          cp assets/web_512.png web/icons/Icon-512.png
+          cp assets/web_maskable_192.png web/icons/Icon-maskable-192.png
+          cp assets/web_maskable_512.png web/icons/Icon-maskable-512.png
+          # flutter create leaves Flutter's own name, blue and blurb in here,
+          # and they are what the install prompt and the shortcut show.
+          python3 - <<'PY'
+          import json, pathlib, re
+
+          NAME, GREEN = "Jadwalka Aakhiro", "#064E3B"
+          BLURB = "Jadwal maalmeed oo cibaado - Quraan, adkaar, salli, dikri, astaaqfaar, soon iyo qiyaamuleyl."
+
+          m = pathlib.Path("web/manifest.json")
+          d = json.loads(m.read_text(encoding="utf-8"))
+          d.update({"name": NAME, "short_name": NAME, "description": BLURB,
+                    "background_color": GREEN, "theme_color": GREEN,
+                    "orientation": "any"})
+          m.write_text(json.dumps(d, indent=4) + "\n", encoding="utf-8")
+
+          h = pathlib.Path("web/index.html")
+          s = h.read_text(encoding="utf-8")
+          s = re.sub(r"<title>[^<]*</title>", f"<title>{NAME}</title>", s)
+          s = re.sub(r'(<meta name="description" content=")[^"]*"',
+                     rf'\g<1>{BLURB}"', s)
+          s = re.sub(r'(<meta name="apple-mobile-web-app-title" content=")[^"]*"',
+                     rf'\g<1>{NAME}"', s)
+          assert '\\"' not in s, "escaped quote leaked into the HTML"
+          h.write_text(s, encoding="utf-8")
+          PY
+          grep -q '"name": "Jadwalka Aakhiro"' web/manifest.json
+          grep -q '<title>Jadwalka Aakhiro</title>' web/index.html
+
+      - run: flutter pub get
+      - name: Build for the browser
+        run: flutter build web --release
+
+      # Flutter writes an absolute <base href="/">, which only works if the app
+      # sits at the root of a domain. A relative base lets the same ZIP be
+      # dropped into any folder. Safe here: the app has no URL routes.
+      - name: Make it work in a subfolder
+        run: |
+          sed -i 's|<base href="/">|<base href="./">|' build/web/index.html
+          grep -q '<base href="./">' build/web/index.html
+
+      - name: Package it
+        run: |
+          mkdir -p out/jadwalka-aakhiro-web
+          cp -r build/web/. out/jadwalka-aakhiro-web/
+          cd out && zip -qr "JadwalkaAakhiro-web-${GITHUB_RUN_NUMBER}.zip" jadwalka-aakhiro-web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jadwalka-aakhiro-web
+          path: out/*.zip
+
+  release:
+    needs: [android, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Jadwalka Aakhiro v${{ github.run_number }}
+          files: |
+            dl/jadwalka-aakhiro-apk/*.apk
+            dl/jadwalka-aakhiro-web/*.zip
+          generate_release_notes: true

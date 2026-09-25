@@ -1,0 +1,13 @@
+# The workflow runs shell heredocs on a Linux runner. A stray carriage return
+# means the closing PY never matches its opener, and the build fails with a
+# message that says nothing about line endings. Keep these files LF in the
+# repo, whatever the editor on Windows does locally.
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.sh    text eol=lf
+*.py    text eol=lf
+*.dart  text eol=lf
+
+# Drawn by tools/make_icons.py, never diffed.
+*.png   binary
+*.ico   binary
