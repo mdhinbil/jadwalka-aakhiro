@@ -61,14 +61,14 @@ class _DeedRow extends StatelessWidget {
 
   String get _days {
     if (deed.days.length == 7) return t('Every day');
-    final names = store.lang == 'so' ? weekdaysSo : weekdaysEn;
+    final names = weekdaysIn(store.lang);
     return deed.days.map((d) => names[d - 1]).join(', ');
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = store.lang == 'so' ? deed.titleSo : deed.titleEn;
-    final unit = store.lang == 'so' ? deed.unitSo : deed.unitEn;
+    final title = deed.titleIn(store.lang);
+    final unit = deed.unitIn(store.lang);
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
@@ -143,7 +143,7 @@ class _DeedEditorState extends State<_DeedEditor> {
         titleSo: '',
       );
   late final _title = TextEditingController(
-      text: store.lang == 'so' ? d.titleSo : d.titleEn);
+      text: d.titleIn(store.lang));
   late final _target = TextEditingController(text: d.target.toString());
 
   bool get isNew => widget.existing == null;
@@ -153,7 +153,11 @@ class _DeedEditorState extends State<_DeedEditor> {
     if (text.isEmpty) return;
     // One box, not two: a person adding their own line writes it in their own
     // language, and the other language shows the same words rather than blank.
-    if (store.lang == 'so') {
+    if (store.lang == 'ar') {
+      d.titleAr = text;
+      if (d.titleEn.isEmpty || isNew) d.titleEn = text;
+      if (d.titleSo.isEmpty || isNew) d.titleSo = text;
+    } else if (store.lang == 'so') {
       d.titleSo = text;
       if (d.titleEn.isEmpty || isNew) d.titleEn = text;
     } else {
@@ -196,7 +200,7 @@ class _DeedEditorState extends State<_DeedEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final names = store.lang == 'so' ? weekdaysSo : weekdaysEn;
+    final names = weekdaysIn(store.lang);
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -245,7 +249,9 @@ class _DeedEditorState extends State<_DeedEditor> {
               children: [
                 for (var i = 1; i <= 7; i++)
                   FilterChip(
-                    label: Text(names[i - 1].substring(0, 3)),
+                    label: Text(store.lang == 'ar'
+                        ? names[i - 1].substring(2)
+                        : names[i - 1].substring(0, 3)),
                     selected: d.days.contains(i),
                     selectedColor: kGreenLight,
                     checkmarkColor: kGreenDeep,

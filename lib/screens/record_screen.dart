@@ -131,9 +131,11 @@ class _MonthGrid extends StatelessWidget {
     // Monday first, which is how a Somali week is read and also weekday 1.
     final lead = first.weekday - 1;
     final today = DateTime.now();
-    final labels = store.lang == 'so'
-        ? const ['I', 'T', 'A', 'K', 'J', 'S', 'A']
-        : const ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final labels = switch (store.lang) {
+      'so' => const ['I', 'T', 'A', 'K', 'J', 'S', 'A'],
+      'ar' => const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'],
+      _ => const ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    };
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -152,7 +154,7 @@ class _MonthGrid extends StatelessWidget {
               ),
               Expanded(
                 child: Text(
-                  '${(store.lang == 'so' ? monthsSo : monthsEn)[month.month - 1]} ${month.year}',
+                  '${monthsIn(store.lang)[month.month - 1]} ${month.year}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -280,7 +282,7 @@ class _DayCell extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(store.lang == 'so' ? deed.titleSo : deed.titleEn,
+                          child: Text(deed.titleIn(store.lang),
                               style: const TextStyle(fontSize: 14)),
                         ),
                         if (deed.kind == DeedKind.count)
@@ -305,13 +307,13 @@ class _TotalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = store.totalFor(deed.id, 30);
-    final unit = store.lang == 'so' ? deed.unitSo : deed.unitEn;
+    final unit = deed.unitIn(store.lang);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
           Expanded(
-            child: Text(store.lang == 'so' ? deed.titleSo : deed.titleEn,
+            child: Text(deed.titleIn(store.lang),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
           ),
           Text('$total',

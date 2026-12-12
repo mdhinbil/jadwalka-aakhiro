@@ -1,0 +1,66 @@
+/// Jadwalka Aakhiro - every Arabic word on the screens, in one place.
+///
+/// Same rules as so.dart: the English text in the code is the key, and a
+/// missing key falls back to English. tools/check_phrases.py checks this file
+/// against lib/ exactly as it checks the Somali.
+///
+/// The seven deeds' Arabic lives in models.dart ([kDeedAr]), because the deeds
+/// are data, not screen text.
+library;
+
+const arPhrases = <String, String>{
+  'AH': 'هـ',
+  'Add': 'إضافة',
+  'Add to the schedule': 'أضف إلى الجدول',
+  'All of it': 'الكل',
+  'Back to the seven, with the whole record wiped. This cannot be undone.': 'العودة إلى الأعمال السبعة مع مسح السجل كله. لا يمكن التراجع عن ذلك.',
+  'Cancel': 'إلغاء',
+  'Clear everything': 'مسح كل شيء',
+  'Clear everything?': 'مسح كل شيء؟',
+  'Copied.': 'تم النسخ.',
+  'Copy a backup': 'انسخ نسخة احتياطية',
+  'Counted': 'بالعدد',
+  'Done or not': 'تمّ أو لم يتم',
+  'Edit': 'تعديل',
+  'Every day': 'كل يوم',
+  'Every day you have recorded will be gone. Copy a backup first if you want to keep it.': 'ستُحذف كل الأيام التي سجّلتها. انسخ نسخة احتياطية أولًا إن أردت الاحتفاظ بها.',
+  'How many make a full day': 'كم العدد ليكتمل اليوم',
+  'How many?': 'كم؟',
+  'At most 201 pages a day': 'بحد أقصى 201 صفحة في اليوم',
+  'Jadwalka Aakhiro': 'جدول الآخرة',
+  'Keep every line today and the run starts tomorrow.': 'أكمل كل البنود اليوم وتبدأ السلسلة غدًا.',
+  'Keeping this schedule since': 'تحافظ على هذا الجدول منذ',
+  'Language': 'اللغة',
+  'More': 'المزيد',
+  'Name': 'الاسم',
+  'Nothing counted on the schedule.': 'لا يوجد في الجدول ما يُعَدّ.',
+  'Nothing is on the schedule for this day.': 'لا شيء في الجدول لهذا اليوم.',
+  'Nothing you record here leaves this phone.': 'لا يغادر هذا الهاتفَ شيءٌ مما تسجّله هنا.',
+  'One of the white days': 'من الأيام البيض',
+  'Over the last 30 days': 'خلال آخر 30 يومًا',
+  'Paste the backup here': 'الصق النسخة الاحتياطية هنا',
+  'Puts everything on the clipboard. Paste it somewhere safe - a note to yourself, or a message.': 'ينسخ كل شيء إلى الحافظة. الصقه في مكان آمن - ملاحظة لنفسك أو رسالة.',
+  'Record': 'السجل',
+  'Remove': 'حذف',
+  'Remove this from the schedule?': 'حذف هذا من الجدول؟',
+  'Replaces what is on this phone with what you paste in.': 'يستبدل ما على هذا الهاتف بما تلصقه.',
+  'Restore': 'استعادة',
+  'Restore from a backup': 'استعادة من نسخة احتياطية',
+  'Restored.': 'تمت الاستعادة.',
+  'Save': 'حفظ',
+  'Schedule': 'الجدول',
+  'Start again': 'البدء من جديد',
+  'Switch off anything you do not keep, and set each number to what you actually do.': 'أوقف ما لا تحافظ عليه، واجعل كل رقم على قدر ما تفعله فعلًا.',
+  'That does not look like a Jadwalka Aakhiro backup.': 'لا تبدو هذه نسخة احتياطية من جدول الآخرة.',
+  'The Hijri date': 'التاريخ الهجري',
+  'The app works the date out on the phone. If it is a day or two off from what your mosque says, move it here.': 'يحسب التطبيق التاريخ على الهاتف. إن اختلف بيوم أو يومين عمّا يعلنه مسجدك فعدّله من هنا.',
+  'The schedule': 'الجدول',
+  'Today': 'اليوم',
+  'What you have already recorded stays as it is.': 'ما سجّلته من قبل يبقى كما هو.',
+  'Which days': 'الأيام',
+  'Your record': 'سجلّك',
+  'day in a row': 'يوم متتالٍ',
+  'days in a row': 'أيام متتالية',
+  'last 30 days': 'آخر 30 يومًا',
+  'this week': 'هذا الأسبوع',
+};

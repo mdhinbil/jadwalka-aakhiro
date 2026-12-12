@@ -16,7 +16,7 @@ import sys
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
 LIB = BASE / "lib"
-MAP = LIB / "data" / "so.dart"
+MAPS = [LIB / "data" / "so.dart", LIB / "data" / "ar.dart"]
 
 # t('some text')  - Dart single quotes, \' escapes allowed, may wrap lines.
 # The lookbehind matters: without it this also matches the t( at the end of
@@ -41,12 +41,19 @@ def unescape(text):
 def main():
     used = set()
     for path in sorted(LIB.rglob("*.dart")):
-        if path == MAP:
+        if path in MAPS:
             continue
         for m in CALL.finditer(path.read_text(encoding="utf-8")):
             # Join the pieces the way Dart does, before looking them up.
             used.add(unescape("".join(PIECE.findall(m.group(1)))))
 
+    bad = 0
+    for MAP in MAPS:
+        bad |= check(MAP, used)
+    return bad
+
+
+def check(MAP, used):
     translated = {}
     for line in MAP.read_text(encoding="utf-8").splitlines():
         m = ENTRY.match(line)
@@ -56,7 +63,7 @@ def main():
     dead = sorted(k for k in translated if k not in used)
     untranslated = sorted(k for k in used if k not in translated)
 
-    print(f"{len(used)} phrases in the screens, {len(translated)} translated")
+    print(f"{MAP.name}: {len(used)} phrases in the screens, {len(translated)} translated")
 
     if dead:
         print(f"\nDEAD - in the map, no longer in any screen ({len(dead)}):")

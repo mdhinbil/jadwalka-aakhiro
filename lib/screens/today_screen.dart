@@ -211,9 +211,9 @@ class _DeedTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = store.progress(deed.id, day);
     final full = done >= deed.target;
-    final title = store.lang == 'so' ? deed.titleSo : deed.titleEn;
-    final hint = store.lang == 'so' ? deed.hintSo : deed.hintEn;
-    final unit = store.lang == 'so' ? deed.unitSo : deed.unitEn;
+    final title = deed.titleIn(store.lang);
+    final hint = deed.hintIn(store.lang);
+    final unit = deed.unitIn(store.lang);
 
     return Card(
       child: InkWell(
@@ -294,7 +294,7 @@ class _CountButtons extends StatelessWidget {
     final value = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(store.lang == 'so' ? deed.titleSo : deed.titleEn),
+        title: Text(deed.titleIn(store.lang)),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,

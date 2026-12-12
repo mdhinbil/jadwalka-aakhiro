@@ -53,5 +53,6 @@ void main() {
     final d = DateTime(2026, 9, 21); // a Monday
     expect(formatDay(d, 'so'), 'Isniin, 21 Sebtembar 2026');
     expect(formatDay(d, 'en'), 'Monday, 21 September 2026');
+    expect(formatDay(d, 'ar'), 'الاثنين، 21 سبتمبر 2026');
   });
 }

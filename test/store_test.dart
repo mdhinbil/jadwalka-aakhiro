@@ -171,4 +171,26 @@ void main() {
     s.setProgress('dhikr', day, 0);
     expect(s.logs.containsKey(dayKey(day)), isFalse);
   });
+
+  test('the Quran stops at 201 pages a day', () async {
+    final s = await freshStore();
+    final quran = s.deeds.firstWhere((d) => d.id == 'quran');
+    final day = DateTime.now();
+    s.setProgress('quran', day, 604);
+    expect(s.progress('quran', day), kQuranMaxPages);
+    expect(quran.maxCount, 201);
+    quran.target = 200;
+    s.bump(quran, day, 50);
+    expect(s.progress('quran', day), 201);
+  });
+
+  test('the seven read in Arabic, even on a phone set up before Arabic', () async {
+    final s = await freshStore();
+    final quran = s.deeds.firstWhere((d) => d.id == 'quran');
+    expect(quran.titleIn('ar'), 'القرآن الكريم');
+    expect(quran.unitIn('ar'), 'صفحات');
+    expect(quran.titleIn('so'), 'Quraanka');
+    final own = Deed(id: 'own_1', titleEn: 'Sadaqa', titleSo: 'Sadaqo');
+    expect(own.titleIn('ar'), 'Sadaqa');
+  });
 }

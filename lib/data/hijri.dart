@@ -27,6 +27,24 @@ const hijriMonthsSo = [
   'Ramadaan', 'Shawwaal', 'Dul-Qacda', 'Dul-Xijja',
 ];
 
+const hijriMonthsAr = [
+  'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر',
+  'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان',
+  'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
+];
+
+const weekdaysAr = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+
+const monthsAr = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+List<String> weekdaysIn(String lang) =>
+    lang == 'so' ? weekdaysSo : lang == 'ar' ? weekdaysAr : weekdaysEn;
+List<String> monthsIn(String lang) =>
+    lang == 'so' ? monthsSo : lang == 'ar' ? monthsAr : monthsEn;
+
 const weekdaysSo = ['Isniin', 'Talaado', 'Arbaco', 'Khamiis', 'Jimce', 'Sabti', 'Axad'];
 const weekdaysEn = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -50,7 +68,7 @@ class HijriDate {
 
   /// "10 Rabiicul Aakhir 1448"
   String format(String lang) =>
-      '$day ${lang == 'so' ? monthSo : monthEn} $year';
+      '$day ${lang == 'so' ? monthSo : lang == 'ar' ? hijriMonthsAr[month - 1] : monthEn} $year';
 
   /// The white days, the 13th, 14th and 15th - the other fast people keep.
   bool get isWhiteDay => day >= 13 && day <= 15;
@@ -101,7 +119,7 @@ HijriDate hijriOf(DateTime date, {int adjust = 2}) {
 
 /// "Khamiis, 25 Sebtembar 2026" - the ordinary date, in the app's language.
 String formatDay(DateTime d, String lang) {
-  final wd = lang == 'so' ? weekdaysSo[d.weekday - 1] : weekdaysEn[d.weekday - 1];
-  final mo = lang == 'so' ? monthsSo[d.month - 1] : monthsEn[d.month - 1];
-  return '$wd, ${d.day} $mo ${d.year}';
+  final wd = weekdaysIn(lang)[d.weekday - 1];
+  final mo = monthsIn(lang)[d.month - 1];
+  return '$wd${lang == 'ar' ? '،' : ','} ${d.day} $mo ${d.year}';
 }

@@ -20,6 +20,7 @@ class Deed {
     required this.id,
     required this.titleEn,
     required this.titleSo,
+    this.titleAr = '',
     this.kind = DeedKind.check,
     this.target = 1,
     this.unitEn = '',
@@ -34,6 +35,11 @@ class Deed {
   final String id;
   String titleEn;
   String titleSo;
+
+  /// Arabic title for a line the person added in Arabic. The seven built-in
+  /// deeds take theirs from [kDeedAr] instead, so phones set up before Arabic
+  /// existed still read in Arabic.
+  String titleAr;
   DeedKind kind;
 
   /// For a counted deed, how many make a full day. 1 for a tick.
@@ -60,6 +66,7 @@ class Deed {
         'id': id,
         'titleEn': titleEn,
         'titleSo': titleSo,
+        'titleAr': titleAr,
         'kind': kind.name,
         'target': target,
         'unitEn': unitEn,
@@ -75,6 +82,7 @@ class Deed {
         id: j['id'] as String,
         titleEn: (j['titleEn'] ?? '') as String,
         titleSo: (j['titleSo'] ?? '') as String,
+        titleAr: (j['titleAr'] ?? '') as String,
         kind: (j['kind'] == 'count') ? DeedKind.count : DeedKind.check,
         target: (j['target'] as num?)?.toInt() ?? 1,
         unitEn: (j['unitEn'] ?? '') as String,
@@ -90,10 +98,39 @@ class Deed {
 
   Deed copy() => Deed.fromJson(toJson());
 
+  /// Title, unit and hint in the app's language ('so', 'en' or 'ar').
+  /// Arabic falls back to English for anything it has no words for.
+  String titleIn(String lang) => switch (lang) {
+        'so' => titleSo,
+        'ar' => titleAr.isNotEmpty ? titleAr : (kDeedAr[id]?.$1 ?? titleEn),
+        _ => titleEn,
+      };
+  String unitIn(String lang) => switch (lang) {
+        'so' => unitSo,
+        'ar' => kDeedAr[id]?.$2 ?? unitEn,
+        _ => unitEn,
+      };
+  String hintIn(String lang) => switch (lang) {
+        'so' => hintSo,
+        'ar' => kDeedAr[id]?.$3 ?? hintEn,
+        _ => hintEn,
+      };
+
   /// The most one day can hold: the Quran stops at [kQuranMaxPages] pages,
   /// everything else is left open.
   int get maxCount => id == 'quran' ? kQuranMaxPages : 100000;
 }
+
+/// The seven built-in deeds in Arabic: (title, unit, hint).
+const kDeedAr = <String, (String, String, String)>{
+  'quran': ('القرآن الكريم', 'صفحات', ''),
+  'adhkaar': ('أذكار الصباح والمساء', 'من 2', 'واحد في الصباح وواحد في المساء.'),
+  'salawaat': ('الصلاة على النبي ﷺ', 'مرة', ''),
+  'dhikr': ('الذكر', 'مرة', ''),
+  'istighfaar': ('الاستغفار', 'مرة', ''),
+  'fast': ('صيام الاثنين والخميس', '', ''),
+  'qiyaam': ('قيام الليل', '', ''),
+};
 
 /// Highest daily target, and highest day's count, for the Quran.
 const kQuranMaxPages = 201;

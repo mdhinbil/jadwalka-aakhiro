@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'data/ar.dart';
 import 'data/so.dart';
 import 'data/store.dart';
 import 'screens/home_shell.dart';
@@ -33,7 +34,11 @@ const kBad = Color(0xFFB91C1C);
 ///
 /// This app opens in Somali, unlike the others: the seven topics were given in
 /// Somali and that is who keeps this schedule.
-String t(String en) => store.lang == 'so' ? (soPhrases[en] ?? en) : en;
+String t(String en) => switch (store.lang) {
+      'so' => soPhrases[en] ?? en,
+      'ar' => arPhrases[en] ?? en,
+      _ => en,
+    };
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,6 +95,12 @@ class JadwalkaApp extends StatelessWidget {
           ),
           listTileTheme: const ListTileThemeData(iconColor: kGreen),
           dividerTheme: const DividerThemeData(color: kLine, space: 1, thickness: 1),
+        ),
+        // Arabic reads right to left: flip the whole app, not just the text.
+        builder: (context, child) => Directionality(
+          textDirection:
+              store.lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          child: child!,
         ),
         home: const HomeShell(),
       ),
