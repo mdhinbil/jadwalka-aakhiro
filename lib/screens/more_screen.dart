@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../data/hijri.dart';
 import '../data/store.dart';
 import '../main.dart';
+import '../platform/launcher_name.dart';
 
 /// Language, the Hijri adjustment, a backup, and starting over.
 class MoreScreen extends StatelessWidget {
@@ -142,7 +143,7 @@ class MoreScreen extends StatelessWidget {
               Center(
                 child: Column(
                   children: [
-                    Text('Jadwalka Aakhiro',
+                    Text(appNameIn(store.lang),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, color: kGreenDeep.withValues(alpha: 0.8))),
                     const SizedBox(height: 2),

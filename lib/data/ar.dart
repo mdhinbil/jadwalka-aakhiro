@@ -27,7 +27,6 @@ const arPhrases = <String, String>{
   'How many make a full day': 'كم العدد ليكتمل اليوم',
   'How many?': 'كم؟',
   'At most 201 pages a day': 'بحد أقصى 201 صفحة في اليوم',
-  'Jadwalka Aakhiro': 'جدول الآخرة',
   'Keep every line today and the run starts tomorrow.': 'أكمل كل البنود اليوم وتبدأ السلسلة غدًا.',
   'Keeping this schedule since': 'تحافظ على هذا الجدول منذ',
   'Language': 'اللغة',

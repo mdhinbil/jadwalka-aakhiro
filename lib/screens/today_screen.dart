@@ -3,6 +3,7 @@ import '../data/hijri.dart';
 import '../data/store.dart';
 import '../main.dart';
 import '../models/models.dart';
+import '../platform/launcher_name.dart';
 
 /// The day itself: what is expected today, and how much of it is done.
 ///
@@ -36,7 +37,7 @@ class _TodayScreenState extends State<TodayScreen> {
         final pct = store.dayPercent(day);
         return Scaffold(
           appBar: AppBar(
-            title: Text(t('Jadwalka Aakhiro')),
+            title: Text(appNameIn(store.lang)),
             actions: [
               if (!isToday)
                 TextButton(

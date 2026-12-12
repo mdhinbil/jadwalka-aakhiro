@@ -55,13 +55,15 @@ jobs:
       - name: Generate the platform folders
         run: |
           mkdir -p /tmp/keep
-          cp -r lib test tools pubspec.yaml analysis_options.yaml /tmp/keep/
+          cp -r lib test tools platform pubspec.yaml analysis_options.yaml /tmp/keep/
           cp -r assets /tmp/keep/ 2>/dev/null || true
           flutter create --org com.mareegtech --project-name jadwalka_aakhiro --platforms android .
           cp -r /tmp/keep/. .
           # `flutter create` drops in its own test/widget_test.dart, which
           # refers to a MyApp we do not have. Left behind it fails analysis.
           rm -f test/widget_test.dart
+          # Home-screen name follows the app's language (3 launcher aliases).
+          python3 tools/patch_android.py
 
       - run: flutter pub get
       - name: Launcher icon
@@ -111,7 +113,7 @@ jobs:
       - name: Generate the platform folders
         run: |
           mkdir -p /tmp/keep
-          cp -r lib test tools pubspec.yaml analysis_options.yaml /tmp/keep/
+          cp -r lib test tools platform pubspec.yaml analysis_options.yaml /tmp/keep/
           cp -r assets /tmp/keep/ 2>/dev/null || true
           flutter create --org com.mareegtech --project-name jadwalka_aakhiro --platforms web .
           cp -r /tmp/keep/. .

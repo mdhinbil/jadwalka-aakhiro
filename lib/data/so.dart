@@ -31,7 +31,6 @@ const soPhrases = <String, String>{
   'How many make a full day': 'Imisa ayaa maalin buuxda ka dhigaysa',
   'How many?': 'Imisa?',
   'At most 201 pages a day': 'Ugu badnaan 201 bog maalintii',
-  'Jadwalka Aakhiro': 'Jadwalka Aakhiro',
   'Keep every line today and the run starts tomorrow.': 'Maanta dhammaan buuxi, berritana tirintu way bilaabanaysaa.',
   'Keeping this schedule since': 'Jadwalkan waad haysaa tan iyo',
   'Language': 'Luqadda',

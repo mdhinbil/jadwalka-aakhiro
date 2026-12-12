@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/models.dart';
+import '../platform/launcher_name.dart';
 import 'defaults.dart';
 
 /// Everything Jadwalka Aakhiro knows, held in memory and mirrored to disk.
@@ -99,6 +100,7 @@ class Store extends ChangeNotifier {
 
   void setLang(String v) {
     lang = v;
+    setLauncherName(v);
     _saveSettings();
     notifyListeners();
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data/ar.dart';
 import 'data/so.dart';
 import 'data/store.dart';
+import 'platform/launcher_name.dart';
 import 'screens/home_shell.dart';
 
 /// Jadwalka Aakhiro - a daily schedule of worship, kept on the phone.
@@ -54,7 +55,7 @@ class JadwalkaApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) => MaterialApp(
-        title: 'Jadwalka Aakhiro',
+        title: appNameIn(store.lang),
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
