@@ -161,7 +161,7 @@ class _DeedEditorState extends State<_DeedEditor> {
       if (d.titleSo.isEmpty || isNew) d.titleSo = text;
     }
     d.target = d.kind == DeedKind.count
-        ? (int.tryParse(_target.text.trim()) ?? 1).clamp(1, 100000)
+        ? (int.tryParse(_target.text.trim()) ?? 1).clamp(1, d.maxCount)
         : 1;
     if (isNew) {
       store.addDeed(d);
@@ -230,7 +230,10 @@ class _DeedEditorState extends State<_DeedEditor> {
               TextField(
                 controller: _target,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: t('How many make a full day')),
+                decoration: InputDecoration(
+                  labelText: t('How many make a full day'),
+                  helperText: d.id == 'quran' ? t('At most 201 pages a day') : null,
+                ),
               ),
             ],
             const SizedBox(height: 16),

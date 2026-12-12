@@ -89,7 +89,14 @@ class Deed {
       );
 
   Deed copy() => Deed.fromJson(toJson());
+
+  /// The most one day can hold: the Quran stops at [kQuranMaxPages] pages,
+  /// everything else is left open.
+  int get maxCount => id == 'quran' ? kQuranMaxPages : 100000;
 }
+
+/// Highest daily target, and highest day's count, for the Quran.
+const kQuranMaxPages = 201;
 
 /// What was done on one day. The key is the deed id, the value is how far it
 /// got: 0 or 1 for a tick, the count so far for a counted deed.

@@ -30,6 +30,7 @@ const soPhrases = <String, String>{
   'Every day you have recorded will be gone. Copy a backup first if you want to keep it.': 'Maalin kasta oo aad diiwaan gelisay way baabbi\'aysaa. Marka hore nuqul kayd ah qaado haddii aad rabto inaad haysato.',
   'How many make a full day': 'Imisa ayaa maalin buuxda ka dhigaysa',
   'How many?': 'Imisa?',
+  'At most 201 pages a day': 'Ugu badnaan 201 bog maalintii',
   'Jadwalka Aakhiro': 'Jadwalka Aakhiro',
   'Keep every line today and the run starts tomorrow.': 'Maanta dhammaan buuxi, berritana tirintu way bilaabanaysaa.',
   'Keeping this schedule since': 'Jadwalkan waad haysaa tan iyo',

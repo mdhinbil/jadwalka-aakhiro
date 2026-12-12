@@ -160,6 +160,7 @@ class Store extends ChangeNotifier {
   void setProgress(String deedId, DateTime day, int value) {
     final key = dayKey(day);
     final log = logs.putIfAbsent(key, () => DayLog(date: key));
+    if (deedId == 'quran' && value > kQuranMaxPages) value = kQuranMaxPages;
     if (value <= 0) {
       log.done.remove(deedId);
     } else {
@@ -174,7 +175,8 @@ class Store extends ChangeNotifier {
       setProgress(d.id, day, progress(d.id, day) >= d.target ? 0 : d.target);
 
   void bump(Deed d, DateTime day, int by) {
-    final next = (progress(d.id, day) + by).clamp(0, d.target * 10);
+    final next = (progress(d.id, day) + by)
+        .clamp(0, d.target * 10 < d.maxCount ? d.target * 10 : d.maxCount);
     setProgress(d.id, day, next);
   }
 
