@@ -28,7 +28,7 @@ class MoreScreen extends StatelessWidget {
                       value: 'so',
                       groupValue: store.lang,
                       onChanged: (v) => store.setLang(v!),
-                      title: const Text('Soomaali'),
+                      title: const Text('Somali'),
                     ),
                     const Divider(height: 1),
                     RadioListTile<String>(
