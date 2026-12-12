@@ -184,6 +184,17 @@ void main() {
     expect(s.progress('quran', day), 201);
   });
 
+  test('the Quran counts past 50 on a 5-page target, up to 201', () async {
+    final s = await freshStore();
+    final quran = s.deeds.firstWhere((d) => d.id == 'quran');
+    final day = DateTime.now();
+    expect(quran.target, 5);
+    for (var i = 0; i < 30; i++) {
+      s.bump(quran, day, 10);
+    }
+    expect(s.progress('quran', day), 201);
+  });
+
   test('the seven read in Arabic, even on a phone set up before Arabic', () async {
     final s = await freshStore();
     final quran = s.deeds.firstWhere((d) => d.id == 'quran');

@@ -177,8 +177,12 @@ class Store extends ChangeNotifier {
       setProgress(d.id, day, progress(d.id, day) >= d.target ? 0 : d.target);
 
   void bump(Deed d, DateTime day, int by) {
-    final next = (progress(d.id, day) + by)
-        .clamp(0, d.target * 10 < d.maxCount ? d.target * 10 : d.maxCount);
+    // The Quran can go past its target all the way to its cap (201 pages);
+    // anything else stops at ten times its target.
+    final top = d.id == 'quran'
+        ? d.maxCount
+        : (d.target * 10 < d.maxCount ? d.target * 10 : d.maxCount);
+    final next = (progress(d.id, day) + by).clamp(0, top);
     setProgress(d.id, day, next);
   }
 

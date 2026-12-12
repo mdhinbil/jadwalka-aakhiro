@@ -44,6 +44,8 @@ String t(String en) => switch (store.lang) {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await store.init();
+  // Make sure the home-screen name matches the saved language.
+  setLauncherName(store.lang);
   runApp(const JadwalkaApp());
 }
 
