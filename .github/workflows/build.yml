@@ -65,17 +65,47 @@ jobs:
           # Home-screen name follows the app's language (3 launcher aliases).
           python3 tools/patch_android.py
 
+      # One fixed key for every build. With a new key each time, Android will
+      # not install an update over the old app, and removing the old app
+      # deletes the person's record.
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "STOP: the KEYSTORE_B64 secret is missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/app.keystore"
+          # The generated project signs releases with the "debug" config.
+          # Point that at our key.
+          cat >> android/app/build.gradle.kts <<'KTS'
+
+          android {
+              signingConfigs {
+                  getByName("debug") {
+                      storeFile = file(System.getenv("RUNNER_TEMP") + "/app.keystore")
+                      storePassword = "android"
+                      keyAlias = "androiddebugkey"
+                      keyPassword = "android"
+                  }
+              }
+          }
+          KTS
+
       - run: flutter pub get
       - name: Launcher icon
         run: dart run flutter_launcher_icons || echo "icon step skipped"
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number ${{ github.run_number }}
 
       - name: Name the file
         run: |
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk \
              "out/JadwalkaAakhiro-${GITHUB_RUN_NUMBER}.apk"
+
+      - name: The APK is signed with our key
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs out/*.apk | tee /dev/stderr | grep -q "CN=Jadwalka Aakhiro"
 
       # This app keeps a record of somebody's worship and has no server to send
       # it to. It should therefore ask for no permissions at all, and certainly
